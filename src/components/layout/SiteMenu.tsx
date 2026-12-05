@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import { navItems, profile, socialLinks } from "@/data/profile";
 import { EASE_CURTAIN, EASE_EMPHASIS, EASE_OUT } from "@/lib/motion";
 import { useLagosTime } from "@/lib/useLagosTime";
-import { Monogram } from "./Monogram";
+import { LogoMark } from "./LogoMark";
 
 // Same sheet as the page transition, a touch quicker because the menu is opened more often.
 const sheet: Variants = {
@@ -149,21 +149,22 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
       animate="visible"
       exit="exit"
       className="page-curtain fixed inset-0 z-80 overflow-y-auto"
+      // Resolved here, before .on-curtain swaps --fg, so the logo tile keeps the sheet's ink.
+      style={{ "--logo-ink": "var(--fg)" } as React.CSSProperties}
     >
       <div className="on-curtain mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col px-5 text-fg sm:px-8 lg:px-12">
-        <motion.div variants={fade} className="flex h-16 shrink-0 items-center">
-          <Monogram />
-        </motion.div>
-        {/* Same corner as the header's Menu control, so open and close share a spot. */}
-        <motion.div variants={fade} className="absolute top-0 right-3 flex h-16 items-center sm:right-4 lg:right-6">
+        {/* Logo and Close sit exactly where the header's logo and Menu button do. */}
+        <div aria-hidden className="h-[3.75rem] shrink-0 sm:h-[4.25rem]" />
+        <motion.div variants={fade} className="absolute top-4 left-4 flex items-center gap-2.5 sm:top-5 sm:left-6 sm:gap-3">
+          <LogoMark />
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="group/close inline-flex h-10 items-center gap-2.5 rounded-full pr-2 pl-3.5 font-mono text-xs tracking-[0.12em] uppercase"
+            aria-label="Close menu"
+            className="group/close grid size-10 place-items-center rounded-full border border-line text-fg transition-colors duration-200 hover:border-fg sm:size-11"
           >
-            Close
-            <span aria-hidden className="relative block size-5 transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover/close:rotate-90">
+            <span aria-hidden className="relative block size-4 transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover/close:rotate-90">
               <span className="absolute top-1/2 left-0 h-[1.5px] w-full -translate-y-1/2 rotate-45 bg-current" />
               <span className="absolute top-1/2 left-0 h-[1.5px] w-full -translate-y-1/2 -rotate-45 bg-current" />
             </span>
