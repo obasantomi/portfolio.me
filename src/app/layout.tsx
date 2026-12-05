@@ -7,6 +7,8 @@ import "./globals.css";
 
 import { Providers } from "@/components/providers/Providers";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CaseStudyNav } from "@/components/project/CaseStudyNav";
+import { projects } from "@/data/projects";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { profile } from "@/data/profile";
 import { introScript } from "@/lib/intro";
@@ -61,6 +63,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// Only what the case-study bar shows, so the full project data stays on the server.
+const caseStudyNavProjects = projects.map(({ slug, title }) => ({ slug, title }));
+
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
@@ -86,6 +91,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Skip to content
           </a>
           <SiteHeader />
+          <CaseStudyNav projects={caseStudyNavProjects} />
           <main id="main">{children}</main>
           <SiteFooter />
         </Providers>
