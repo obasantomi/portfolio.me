@@ -62,7 +62,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label={`${profile.name}, home`}
-          className="pointer-events-auto shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)]"
+          className="logo-hover pointer-events-auto shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)]"
         >
           <LogoMark />
         </Link>

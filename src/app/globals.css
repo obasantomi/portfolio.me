@@ -328,3 +328,77 @@ dialog.video-dialog[open]::backdrop {
     animation: none;
   }
 }
+
+/*
+ * Outline sweep: on hover a firm outline draws in from the diagonal while the
+ * resting hairline fades out. Put .stroke-sweep on the control and a child
+ * <span class="stroke-sweep-line"> for the outline.
+ */
+.stroke-sweep {
+  transition: border-color 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.stroke-sweep-line {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--fg);
+  border-radius: inherit;
+  clip-path: polygon(100% 0, 100% 0, 0 100%, 0 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (hover: hover) {
+  .stroke-sweep:hover {
+    border-color: transparent;
+  }
+
+  .stroke-sweep:hover .stroke-sweep-line {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+  }
+}
+
+/*
+ * Logo hover: the solid tile hollows out from the bottom centre into a
+ * hairline frame, and the initials take the ink colour.
+ */
+.logo-fill {
+  clip-path: polygon(0 0, 0 100%, 50% 100%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 100%, 100% 100%, 100% 0);
+  transition: clip-path 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.logo-type {
+  transition: color 0.15s linear;
+}
+
+@media (hover: hover) {
+  .logo-hover:hover .logo-fill {
+    clip-path: polygon(
+      0 0,
+      0 100%,
+      1px 100%,
+      1px 1px,
+      calc(100% - 1px) 1px,
+      calc(100% - 1px) calc(100% - 1px),
+      1px calc(100% - 1px),
+      1px 100%,
+      100% 100%,
+      100% 0
+    );
+  }
+
+  .logo-hover:hover .logo-type {
+    color: var(--fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke-sweep-line,
+  .logo-fill {
+    transition-duration: 0.01ms;
+  }
+}
