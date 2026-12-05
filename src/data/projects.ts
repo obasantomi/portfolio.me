@@ -12,18 +12,15 @@ export const projects: Project[] = [
     year: "2026",
     featured: true,
     overview: [
-      "Tramango is a Nigerian travel platform where people book flights, buy travel insurance, find events and buy tickets, book airport rides, and book travel packages. It runs on a microservices architecture: Node.js services behind an API gateway, with a Next.js web app in front.",
-      "I joined in September 2026 and work across the stack, mostly on events and insurance, and most recently on Tramango Rides, a new product I built in six days. I take each feature from the product brief and Figma to pull requests on both the backend and the web app, with tests, and ship it through code review to production. Working across services also means working on how they ship: CI/CD workflows, Docker images and deployment configuration on Kubernetes.",
+      "Tramango is a Nigerian travel platform for flights, travel insurance, event tickets, airport rides and travel packages. It runs on Node.js microservices behind an API gateway, with a Next.js web app in front.",
+      "I joined in September 2026 and work across the stack, mostly on events and insurance, and most recently on Tramango Rides. I take features from the brief and Figma to production, and help with how services ship: CI/CD, Docker and Kubernetes.",
     ],
     highlights: [
-      "Tramango Rides, built in six days across a Next.js site, a React back office and the backend, with payments that settle exactly once through one idempotent path.",
-      "An events guest list, live in production. Creators invite free guests one by one or through shareable registration links with a sign-up limit.",
-      "Role-based partner teams: partners invite people by email as view-only Members or as Admins with the partner's full access, with roles enforced on the server on every request.",
-      "Allianz travel insurance quotes that match every destination to the plan Allianz actually sells there.",
-      "A full-page insurance booking flow with saved drafts, per-field validation and a confirmation page that follows policy issuance.",
-      "Verified partner payouts with Paystack: a searchable list of Nigerian banks, with account names resolved on the server before anything is saved.",
-      "Scheduled event publishing that goes live on time, with a backup check every seven minutes for missed schedules.",
-      "Event image uploads that compress to under 1 MB, crop in the browser and reject unsupported formats with a clear message.",
+      "Tramango Rides, built in six days across a Next.js site, a React back office and the backend, with payments that settle exactly once.",
+      "An events guest list, live in production, kept out of ticket sales, revenue and payouts.",
+      "Role-based partner teams: view-only Members or Admins with the partner's full access, enforced on the server on every request.",
+      "Allianz insurance quotes matched to the plan Allianz actually sells for each destination.",
+      "Verified Paystack payouts, with account names resolved before anything is saved.",
     ],
     stack: ["Next.js", "TypeScript", "React", "Node.js", "Express", "PostgreSQL", "Prisma", "MongoDB", "Redis", "BullMQ", "Docker", "Kubernetes", "Paystack", "Allianz API"],
     links: {
@@ -43,11 +40,9 @@ export const projects: Project[] = [
       {
         title: "Tramango Rides: a new product in six days",
         paragraphs: [
-          "Tramango wanted airport transfers and chauffeur rentals live quickly and cheaply. I had six days to build it end to end: the Next.js customer site, the React back office and the backend. My first decision was what not to build. Car suppliers have no booking API, so I designed for customers to pay up front and the operations team to secure each car by hand. I also put the backend inside the existing packages service, which already ran Prisma and BullMQ, so Rides added no new service to deploy, monitor or pay for.",
-          "Budget shaped messaging the same way. Meta's WhatsApp API cost too much for launch, and the Zoho channel Tramango already paid for can't receive replies. So instead of building a supplier inbox, I gave the back office WhatsApp links with the trip details already written, which the team sends from WhatsApp Web. For customer emails I chose a transactional outbox: each message is saved in the same transaction as the change it announces, so nobody hears about a change that rolled back, and a failed send waits for a one-click retry instead of a retry worker I'd have to run.",
-          "Payments took the most iterations. My first version polled: a reconcile job every 10 minutes and notification sweeps every 5 minutes. Late in the week I replaced all of it with one BullMQ delayed job per payment attempt, firing at its deadline, and one sweeper every 30 minutes that only reads Postgres and holds an advisory lock, so a single instance runs it even when Redis is down. All four ways a payment result can arrive call the same idempotent settlement function, and a database trigger stops anyone extending a deadline or undoing a successful payment.",
-          "The deadlines themselves went back and forth with the business. The time a customer had to accept an alternative car started at 15 minutes, grew to 45 with a separate 30 for paying the difference, and ended as one fixed 30-minute deadline for both, counted from when the offer is sent. Late money doesn't vanish: it reopens an expired checkout, or waits for the team to confirm or refund it.",
-          "Looking back, most of the engineering was deciding what to leave out. Rides runs on services and providers Tramango already pays for, adds nothing new to keep running, and every path money can take is covered by its 186 backend tests, down to a payment that succeeds at the same moment it expires.",
+          "Tramango wanted airport transfers and chauffeur rentals live quickly and on a tight budget, and I had six days to build them end to end: the Next.js customer site, the React back office and the backend. My first decision was what not to build. Car suppliers have no booking API, so I designed for customers to pay up front and the operations team to secure each car by hand. I put the backend inside the existing packages service, which already ran Prisma and BullMQ, so Rides added nothing new to deploy, monitor or pay for.",
+          "Budget shaped messaging the same way. Rather than pay for Meta's WhatsApp API, I gave the back office WhatsApp links with the trip details already written, sent from WhatsApp Web. Customer emails go through a transactional outbox, so nobody hears about a change that rolled back, and a failed send waits for a one-click retry instead of a worker I'd have to run.",
+          "Payments took the most iterations. I started with polling jobs, then replaced them with one delayed job per payment attempt and a single sweeper that reads Postgres under an advisory lock, so it still runs when Redis is down. Every way a payment result can arrive goes through one idempotent settlement function, and 186 backend tests cover every path money can take, down to a payment that succeeds at the moment it expires.",
         ],
         screens: [
           {
@@ -69,19 +64,16 @@ export const projects: Project[] = [
       {
         title: "A guest list that never touches ticket sales",
         paragraphs: [
-          "Event creators needed a way to invite people for free without selling them a ticket. The hard part was the boundary: guests still need a QR ticket and a smooth check-in at the door, but they must never show up in ticket sales, revenue or payouts.",
-          "I added guests and registration links as new tables without altering any existing one. Each guest gets a zero-value purchase record that runs through the existing ticket issuance, QR and check-in pipeline unchanged, the same approach the platform already used for walk-in sales. Attendee, revenue and sales queries leave guests out.",
-          "Creators add guests one by one or share a registration link with a sign-up limit. A row lock in PostgreSQL enforces that limit, so it holds even when many people register at the same moment. Guests get their own RSVP email, and removing a guest revokes their ticket immediately.",
-          "The tests run against real PostgreSQL and Redis and include a check that ticket inventory, sales, revenue and payouts are identical before and after guests exist. On the web app I added a Guests tab for creators, a public registration page, and a fix for an Attendees tab that had always been empty.",
+          "Creators needed to invite people for free. Guests still get a QR ticket and a normal check-in at the door, but they must never appear in ticket sales, revenue or payouts.",
+          "Each guest gets a zero-value purchase that runs through the existing ticket and check-in pipeline unchanged. Registration links have a sign-up limit held by a PostgreSQL row lock, and tests confirm that sales, revenue and payouts are identical with or without guests.",
         ],
       },
       {
         title: "Partner teams with role-based access",
         paragraphs: [
-          "Event partners were sharing one login so their staff could check sales and manage events. I built partner teams so each person gets their own account and only the access they need.",
-          "A partner invites someone by email as a Member or an Admin, and both get the whole partner dashboard. Members can view everything but can't change anything or open Payouts, Profile or Settings. Admins get the same access as the partner, including payouts, bank details and managing the team, so granting it asks for confirmation first. Packages stay with the partner's owner.",
-          "Access is checked on the server on every request, so a role change takes effect on the person's next click. The web app keeps the active partner per browser tab and sends it as an X-Partner-Id header, the gateway forwards it, and the events service resolves each request to owner, team admin or member, scopes events, payouts, profile and KYC to that partner, and answers a Member's write with a clear read-only error. I kept the team admin role separate from Tramango's own platform admin so the two can never be confused, and every role change is written to an audit log.",
-          "The invitation flow works whether or not the invitee already has a Tramango account: they accept while signed in, sign in and come back, or create an account on the spot through the auth service, with Google sign-in returning them to the invitation too. On the web app I added a Team tab in Settings, a profile switcher and an invitation bell in the navbar, and a read-only mode where edit actions explain why they're unavailable. The work spans the auth service, the API gateway, the events service and the partner dashboard, with tests for each role.",
+          "Event partners were sharing one login so their staff could check sales and manage events. I built partner teams so everyone gets their own account and only the access they need. A partner invites people by email as Members, who can view everything but change nothing, or as Admins, who get the partner's full access, including payouts and bank details, so granting it asks for confirmation first.",
+          "I enforced roles on the server, on every request, so a change takes effect on the person's next click. The web app sends the active partner with each request, the gateway forwards it, and the events service resolves the caller to owner, admin or member and scopes everything to that partner. I kept the team admin role separate from Tramango's own platform admin so the two can never be confused, and every role change is written to an audit log.",
+          "Invitations work whether or not the invitee already has an account: they accept while signed in, sign in and come back, or sign up on the spot, Google sign-in included. The work spans the auth service, the API gateway, the events service and the partner dashboard, with tests for each role.",
         ],
         screens: [
           {
@@ -103,10 +95,8 @@ export const projects: Project[] = [
       {
         title: "Rebuilding travel insurance on the Allianz API",
         paragraphs: [
-          "Travel insurance is one of Tramango's core products, underwritten by Allianz Nigeria. When I picked it up, customers couldn't get a quote at all, and booking ran through a modal wizard that no longer matched the design.",
-          "I started with the Allianz integration. I mapped the 197 destinations Allianz Nigeria covers to their Allianz country IDs and the plans each one is eligible for: Schengen, Worldwide Gold, and Hajj and Umrah for Saudi Arabia. Quotes no longer fall back to a default plan, unsupported destinations get a clear message instead of a broken quote, and quotes Allianz can't actually sell, such as a zero-priced plan, are filtered out before a customer sees them.",
-          "Next I made confirmation honest. A booking is confirmed only once Allianz issues a policy number. Before, customers could receive a policy email even when issuance had failed. Now they get a plain 'policy not issued' email, staff are alerted, and the confirmation page shows the real Allianz policy number while it re-checks issuance for up to a minute.",
-          "Then I restructured the booking flow. The modal became a full-page, four-step flow: traveller details, next of kin, plan, then overview and payment. It has per-field validation for phone numbers, passports and coverage dates, a two-column layout from Figma, and a saved draft so customers can pick up where they left off. Destination search only offers countries Allianz covers, and each plan shows Allianz's published benefits and a whole-naira price.",
+          "When I picked up travel insurance, customers couldn't get a quote, and booking ran through an outdated modal. I mapped the 197 destinations Allianz Nigeria covers to the plans each one is eligible for, so every quote is one Allianz can actually sell.",
+          "A booking is now confirmed only once Allianz issues a policy number. If issuance fails, the customer is told plainly and staff are alerted. The modal became a four-step, full-page flow with per-field validation and saved drafts.",
         ],
         screens: [
           {
