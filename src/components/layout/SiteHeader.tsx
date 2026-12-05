@@ -15,20 +15,27 @@ import { useActiveSection } from "./useActiveSection";
 
 const observedSections = ["top", ...navItems.map((item) => item.id)];
 
-// Ignore tiny scroll jitters so the bar doesn't flicker in and out.
+// Ignore tiny scroll jitters so the dock doesn't flicker in and out.
 const DIRECTION_THRESHOLD = 6;
 
+/** A hairline between groups in the dock. */
+function Divider({ className }: { className?: string }) {
+  return <span aria-hidden className={cx("mx-1 h-4 w-px shrink-0 bg-line", className)} />;
+}
+
 /**
- * Full-width while the hero is in view. Past it, the bar condenses into a
- * floating pill that hides on the way down and returns on the way up.
+ * One compact floating dock in every state. Past the hero it gains a firmer
+ * surface, hides on the way down and returns on the way up. Only colour,
+ * shadow and transform change, never its size.
  */
 export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const activeId = useActiveSection(observedSections, isHome);
-  const [isCompact, setIsCompact] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const { scrollY } = useScroll();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -37,7 +44,7 @@ export function SiteHeader() {
     const heroEnd = isHome ? window.innerHeight * 0.55 : 80;
     const pastHero = current > heroEnd;
 
-    setIsCompact(pastHero);
+    setIsScrolled(current > 8);
     if (!pastHero) {
       setIsHidden(false);
     } else if (current - previous > DIRECTION_THRESHOLD) {
@@ -65,96 +72,94 @@ export function SiteHeader() {
     <>
       <AnimatePresence>{isMenuOpen ? <SiteMenu onClose={closeMenu} /> : null}</AnimatePresence>
 
-      {/* The right gutter keeps the bar clear of the corner menu control. */}
       <motion.header
         initial={false}
-        animate={{ y: isHidden ? "-130%" : 0 }}
-        transition={{ duration: isHidden ? 0.3 : 0.4, ease: EASE_OUT }}
-        className="fixed inset-x-0 top-0 z-50 pr-[7.875rem] pl-3 sm:pr-[8.125rem] sm:pl-4 lg:pr-[8.625rem] xl:pr-4"
+        animate={{ y: isHidden ? "-140%" : 0 }}
+        transition={{ duration: isHidden ? 0.28 : 0.4, ease: EASE_OUT }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-4"
       >
         <div
           className={cx(
-            "mx-auto border transition-[max-width,margin,padding,border-radius,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.2,0,0,1)]",
-            isCompact
-              ? "mt-3 max-w-[50rem] rounded-[28px] border-line bg-surface/75 px-2.5 shadow-card backdrop-blur-xl"
-              : "mt-0 max-w-[88rem] rounded-none border-transparent bg-transparent px-2 sm:px-4 lg:px-8 xl:pr-[9rem]",
+            "pointer-events-auto flex h-12 w-full items-center gap-0.5 rounded-full border p-1.5 backdrop-blur-xl md:w-auto",
+            "transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.2,0,0,1)]",
+            isScrolled ? "border-line bg-surface/80 shadow-card" : "border-line/70 bg-surface/45 shadow-none",
           )}
         >
-          <div className="flex h-16 items-center justify-between gap-3">
-            <Link href="/" aria-label={`${profile.name}, home`} className="rounded-full">
-              <Monogram />
-            </Link>
+          <Link href="/" aria-label={`${profile.name}, home`} className="shrink-0 rounded-full">
+            <Monogram className="size-9" />
+          </Link>
 
-            <nav aria-label="Primary" className="hidden md:block">
-              <ul className="flex items-center gap-1">
-                {navItems.map((item) => {
-                  const isActive = activeId === item.id;
-                  return (
-                    <li key={item.id} className="relative">
-                      {isActive ? (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-0 rounded-full bg-surface-2"
-                          transition={SPRING_MICRO}
-                        />
-                      ) : null}
-                      <a
-                        href={hrefFor(item.id)}
-                        aria-current={isActive ? "true" : undefined}
-                        className={cx(
-                          "relative block rounded-full px-3.5 py-2 text-sm transition-colors duration-150",
-                          isActive ? "text-fg" : "text-muted hover:text-fg",
-                        )}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          <Divider className="hidden md:block" />
 
-            <div className="flex items-center gap-0.5">
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mr-1.5 hidden min-h-9 items-center rounded-full bg-fg px-4 text-sm font-medium text-bg transition-opacity duration-150 hover:opacity-85 sm:inline-flex"
-              >
-                Résumé
-              </a>
-              <ThemeToggle />
-              <SoundToggle />
-            </div>
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="flex items-center" onMouseLeave={() => setHoveredId(null)}>
+              {navItems.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <li key={item.id} className="relative" onMouseEnter={() => setHoveredId(item.id)}>
+                    {hoveredId === item.id && !isActive ? (
+                      <motion.span
+                        layoutId="nav-hover"
+                        className="absolute inset-0 rounded-full bg-surface-2/60"
+                        transition={SPRING_MICRO}
+                      />
+                    ) : null}
+                    {isActive ? (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-0 rounded-full bg-surface-2"
+                        transition={SPRING_MICRO}
+                      />
+                    ) : null}
+                    <a
+                      href={hrefFor(item.id)}
+                      aria-current={isActive ? "true" : undefined}
+                      className={cx(
+                        "relative block rounded-full px-3 py-1.5 text-[13px] leading-5 transition-colors duration-150",
+                        isActive ? "text-fg" : "text-muted hover:text-fg",
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <Divider className="hidden md:block" />
+
+          {/* On phones the controls sit at the far end; from md up the dock hugs its content. */}
+          <div className="ml-auto flex items-center md:ml-0">
+            <ThemeToggle />
+            <SoundToggle />
           </div>
-        </div>
-      </motion.header>
 
-      {/* Pinned to the corner and never hidden on scroll, so the menu is always one tap away. */}
-      <div
-        className={cx(
-          "fixed top-0 right-3 z-50 transition-[margin] duration-500 ease-[cubic-bezier(0.2,0,0,1)] sm:right-4 lg:right-6",
-          // Bare text and icon; it only drops to stay level with the condensed pill.
-          isCompact ? "mt-[13px]" : "mt-0",
-        )}
-      >
-        <div className="flex h-16 items-center">
+          <a
+            href={profile.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 hidden h-9 shrink-0 items-center rounded-full bg-fg px-3.5 text-[13px] font-medium text-bg transition-opacity duration-150 hover:opacity-85 sm:inline-flex"
+          >
+            Résumé
+          </a>
+
           <button
             ref={menuButtonRef}
             type="button"
             onClick={() => setIsMenuOpen(true)}
             aria-expanded={isMenuOpen}
             aria-controls="site-menu"
-            className="group/menu inline-flex h-10 items-center gap-2.5 rounded-full pr-2 pl-3.5 font-mono text-xs tracking-[0.12em] text-fg uppercase"
+            aria-label="Open menu"
+            className="group/menu ml-0.5 grid size-9 shrink-0 place-items-center rounded-full text-fg transition-colors duration-150 hover:bg-surface-2"
           >
-            Menu
-            <span aria-hidden className="flex w-5 flex-col items-end gap-[5px]">
-              <span className="h-[1.5px] w-full bg-current" />
-              <span className="h-[1.5px] w-3 bg-current transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover/menu:w-full" />
+            <span aria-hidden className="flex w-4 flex-col items-end gap-[4px]">
+              <span className="h-[1.5px] w-full rounded-full bg-current" />
+              <span className="h-[1.5px] w-2.5 origin-right rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover/menu:scale-x-[1.6]" />
             </span>
           </button>
         </div>
-      </div>
+      </motion.header>
     </>
   );
 }

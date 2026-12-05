@@ -61,7 +61,7 @@ export function ThemeToggle() {
       data-tap-sound="off"
       onClick={switchTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative grid size-10 place-items-center overflow-hidden rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95"
+      className="relative grid size-8 place-items-center overflow-hidden rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95"
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
@@ -72,7 +72,7 @@ export function ThemeToggle() {
           transition={{ duration: 0.25, ease: EASE_OUT }}
           className="grid place-items-center"
         >
-          {isDark ? <HiMoon className="size-4.5" /> : <HiSun className="size-4.5" />}
+          {isDark ? <HiMoon className="size-4" /> : <HiSun className="size-4" />}
         </motion.span>
       </AnimatePresence>
     </button>

@@ -18,7 +18,7 @@ export function SoundToggle() {
       onClick={toggleMusic}
       aria-label={isMusicPlaying ? "Pause background music" : "Play background music"}
       aria-pressed={isMusicPlaying}
-      className="grid size-10 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95 aria-pressed:text-accent"
+      className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95 aria-pressed:text-accent"
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {isMusicPlaying ? (
@@ -51,7 +51,7 @@ export function SoundToggle() {
             transition={{ duration: 0.2, ease: EASE_OUT }}
             className="grid place-items-center"
           >
-            <HiMusicalNote className="size-4.5" />
+            <HiMusicalNote className="size-4" />
           </motion.span>
         )}
       </AnimatePresence>
