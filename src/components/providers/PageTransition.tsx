@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { INTRO_CLASS } from "@/lib/intro";
 import { EASE_CURTAIN, EASE_EMPHASIS, EASE_OUT, PAGE_EXIT } from "@/lib/motion";
+import { playUiSound } from "@/lib/uiSound";
 
 /** Where the entrance curtain is; it only ever plays on a first load. */
 type CurtainPhase = "idle" | "covered" | "revealing";
@@ -95,7 +96,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       router.prefetch(href);
       lenis?.stop();
 
-      // 1. The current page steps away.
+      // 1. The current page steps away on a soft breath of air.
+      playUiSound("sheet");
       setLeavingFrom(window.location.pathname);
       await sleep(PAGE_EXIT * 1000);
 

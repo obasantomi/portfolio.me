@@ -1,16 +1,15 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { playUiSound } from "@/lib/uiSound";
 
 const MUSIC_URL = "/audio/background-music.mp3";
-const TAP_SOUND_URL = "/audio/tap.wav";
 const THEME_SOUND_URLS = {
   light: "/audio/theme-light.m4a?v=2",
   dark: "/audio/theme-dark.m4a?v=2",
 } as const;
 
 const MUSIC_VOLUME = 0.55;
-const TAP_VOLUME = 0.6;
 /** A single soft tick, kept below the tap so it never draws attention. */
 const THEME_VOLUME = 0.28;
 const ACTIONABLE_SELECTOR =
@@ -29,7 +28,6 @@ const AudioContext = createContext<AudioContextValue | undefined>(undefined);
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const musicRef = useRef<HTMLAudioElement | null>(null);
-  const tapRef = useRef<HTMLAudioElement | null>(null);
   const themeSoundsRef = useRef<Partial<Record<ThemeSound, HTMLAudioElement>>>({});
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
 
@@ -51,27 +49,30 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // A dry click the moment any control is pressed, on pointer down so it lands
+  // with the finger. Keyboard activation has no pointer down, so it plays on click.
   useEffect(() => {
-    const tap = new Audio(TAP_SOUND_URL);
-    tap.preload = "auto";
-    tap.volume = TAP_VOLUME;
-    tapRef.current = tap;
-
-    const handleTap = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const actionable = target?.closest<HTMLElement>(ACTIONABLE_SELECTOR);
+    const pressSoundFor = (target: EventTarget | null) => {
+      const actionable = (target as HTMLElement | null)?.closest?.<HTMLElement>(ACTIONABLE_SELECTOR);
       if (!actionable || actionable.hasAttribute("disabled")) return;
-      // Controls with their own sound (the theme toggle) opt out of the tap.
+      // Controls with their own sound (the theme toggle) opt out.
       if (actionable.dataset.tapSound === "off") return;
-
-      // Clone so quick successive taps overlap instead of cutting each other off.
-      const sound = tap.cloneNode() as HTMLAudioElement;
-      sound.volume = TAP_VOLUME;
-      sound.play().catch(() => {});
+      playUiSound("press");
     };
 
-    document.addEventListener("click", handleTap, true);
-    return () => document.removeEventListener("click", handleTap, true);
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button === 0) pressSoundFor(event.target);
+    };
+    const handleClick = (event: MouseEvent) => {
+      if (event.detail === 0) pressSoundFor(event.target);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("click", handleClick, true);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("click", handleClick, true);
+    };
   }, []);
 
   // Preload both ticks so the first switch plays without a delay.

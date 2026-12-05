@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/controls/ThemeToggle";
 import { cx } from "@/components/ui/primitives";
 import { navItems, profile } from "@/data/profile";
 import { EASE_OUT, SPRING_MICRO } from "@/lib/motion";
+import { playUiSound } from "@/lib/uiSound";
 import { Monogram } from "./Monogram";
 import { SiteMenu } from "./SiteMenu";
 import { useActiveSection } from "./useActiveSection";
@@ -61,7 +62,13 @@ export function SiteHeader() {
     setIsMenuOpen(false);
   }
 
+  const openMenu = () => {
+    playUiSound("sheet");
+    setIsMenuOpen(true);
+  };
+
   const closeMenu = useCallback(() => {
+    playUiSound("sheet");
     setIsMenuOpen(false);
     menuButtonRef.current?.focus({ preventScroll: true });
   }, []);
@@ -147,7 +154,7 @@ export function SiteHeader() {
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setIsMenuOpen(true)}
+            onClick={openMenu}
             aria-expanded={isMenuOpen}
             aria-controls="site-menu"
             aria-label="Open menu"
