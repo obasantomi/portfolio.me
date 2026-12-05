@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useCallback, useSyncExternalStore } from "react";
 import { HiMoon, HiSun } from "react-icons/hi2";
+import { cx } from "@/components/ui/primitives";
 import { EASE_OUT } from "@/lib/motion";
 import { useAudio } from "@/components/providers/AudioProvider";
 
@@ -18,7 +19,8 @@ function useHasMounted() {
   );
 }
 
-export function ThemeToggle() {
+/** `className` replaces the default size, shape and colours of the button. */
+export function ThemeToggle({ className }: { className?: string } = {}) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useHasMounted();
   const isDark = !mounted || resolvedTheme === "dark";
@@ -61,7 +63,11 @@ export function ThemeToggle() {
       data-tap-sound="off"
       onClick={switchTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative grid size-8 place-items-center overflow-hidden rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95"
+      className={cx(
+        "relative grid place-items-center overflow-hidden",
+        className ??
+          "size-8 rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95",
+      )}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span

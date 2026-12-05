@@ -4,10 +4,15 @@ import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { SoundToggle } from "@/components/controls/SoundToggle";
+import { ThemeToggle } from "@/components/controls/ThemeToggle";
 import { profile } from "@/data/profile";
 import { playUiSound } from "@/lib/uiSound";
 import { LogoMark } from "./LogoMark";
 import { SiteMenu } from "./SiteMenu";
+
+const CORNER_BUTTON =
+  "size-10 rounded-full border border-line bg-surface text-fg shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-px hover:bg-surface-2 active:scale-95 sm:size-11";
 
 /** Two short lines; the lower one stretches to full width on hover. */
 function MenuIcon() {
@@ -21,8 +26,8 @@ function MenuIcon() {
 
 /**
  * The logo tile and a separate round menu button, pinned top-left on every
- * page and at every scroll position. Everything else lives in the
- * full-screen menu.
+ * page and at every scroll position, with music and theme in the opposite
+ * corner. Everything else lives in the full-screen menu.
  */
 export function SiteHeader() {
   const pathname = usePathname();
@@ -75,6 +80,11 @@ export function SiteHeader() {
         </button>
       </header>
 
+      {/* Music and theme answer the logo from the opposite corner. */}
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 sm:top-5 sm:right-6 sm:gap-3">
+        <SoundToggle className={CORNER_BUTTON} />
+        <ThemeToggle className={CORNER_BUTTON} />
+      </div>
     </>
   );
 }

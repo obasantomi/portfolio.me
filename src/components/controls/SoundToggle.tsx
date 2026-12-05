@@ -3,12 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HiMusicalNote } from "react-icons/hi2";
 import { useAudio } from "@/components/providers/AudioProvider";
+import { cx } from "@/components/ui/primitives";
 import { EASE_OUT } from "@/lib/motion";
 
 const BAR_HEIGHTS = [0.45, 0.9, 0.6, 0.8];
 
-/** A note invites visitors to play music; equaliser bars show it is playing. */
-export function SoundToggle() {
+/** `className` replaces the default size, shape and colours. A note invites visitors to play music; equaliser bars show it is playing. */
+export function SoundToggle({ className }: { className?: string } = {}) {
   const { isMusicPlaying, toggleMusic } = useAudio();
   const reduceMotion = useReducedMotion();
 
@@ -18,7 +19,10 @@ export function SoundToggle() {
       onClick={toggleMusic}
       aria-label={isMusicPlaying ? "Pause background music" : "Play background music"}
       aria-pressed={isMusicPlaying}
-      className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95 aria-pressed:text-accent"
+      className={cx(
+        "grid place-items-center aria-pressed:text-accent",
+        className ?? "size-8 rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg active:scale-95",
+      )}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {isMusicPlaying ? (
