@@ -18,9 +18,9 @@ import { EASE_CURTAIN } from "@/lib/motion";
 const EASE_LETTER = [0.23, 1, 0.32, 1] as const;
 const LETTER_STAGGER = 0.01;
 
-/** Same face, weight and tracking as the home page headline, so every entrance speaks alike. */
+/** A light display serif, set large: the case study's name is the whole entrance. */
 const TITLE_CLASS =
-  "font-display text-[clamp(2.75rem,7.4vw,8rem)] leading-[0.96] font-semibold tracking-[-0.02em] text-balance";
+  "font-[family-name:var(--font-newsreader)] text-[clamp(3.25rem,9vw,9rem)] leading-[1] font-light tracking-[-0.02em] text-balance";
 
 /** How long the footer's surroundings take to clear before the hand-off. */
 export const HAND_OFF_CLEAR = 0.45;
