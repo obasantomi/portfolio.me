@@ -1,10 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
-import { HiArrowLeft, HiArrowRight } from "react-icons/hi2";
 import { CapInlineVideo } from "@/components/media/CapVideo";
 import { RevealImage } from "@/components/media/RevealImage";
 import { SystemTrace } from "@/components/project/SystemTrace";
 import { CaseStudyGuide, type GuideSection } from "@/components/project/CaseStudyGuide";
+import { CaseStudyHero, CoverReveal } from "@/components/project/CaseStudyHero";
+import { NextCaseStudy } from "@/components/project/NextCaseStudy";
+import { toRoman } from "@/lib/roman";
 import { ButtonLink, Container, StackList, cx } from "@/components/ui/primitives";
 import type { Project, Screen, Spotlight } from "@/types";
 
@@ -120,57 +121,50 @@ function guideSections(project: Project): GuideSection[] | null {
   return sections.length >= GUIDE_MIN_SECTIONS ? sections : null;
 }
 
-export function CaseStudy({ project, nextProject }: { project: Project; nextProject: Project }) {
+export function CaseStudy({ project, number, nextProject }: { project: Project; number: number; nextProject: Project }) {
   const sections = guideSections(project);
 
   return (
     <article>
       {sections ? <CaseStudyGuide title={project.title} sections={sections} /> : null}
-      <Container className="pt-28 md:pt-32">
-        <Link
-          href="/work"
-          className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-fg"
-        >
-          <HiArrowLeft aria-hidden className="size-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
-          All work
-        </Link>
 
-        <header className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <p className="text-sm text-muted">
+      <CaseStudyHero title={project.title} numeral={toRoman(number)} tagline={project.tagline} />
+
+      {/* The cover tucks up under the hero so it is already peeking in at the fold. */}
+      <Container className="-mt-[15svh]">
+        <div id={project.demo ? "demo" : undefined}>
+          <CoverReveal>
+            {project.demo ? (
+              <CapInlineVideo video={project.demo} poster={project.cover} />
+            ) : (
+              <RevealImage image={project.cover} sizes="(min-width: 1408px) 1250px, 100vw" priority />
+            )}
+          </CoverReveal>
+          {project.demo ? (
+            <p className="mt-3 text-sm text-muted">{project.demo.caption ?? `A walkthrough of ${project.title}, recorded by me.`}</p>
+          ) : null}
+        </div>
+
+        <dl className="mt-16 grid gap-8 border-t border-line pt-8 text-sm sm:grid-cols-2 md:mt-24 lg:grid-cols-4">
+          <div>
+            <dt className="text-muted">Context</dt>
+            <dd className="mt-1 font-medium">
               {project.context}
               {project.year ? `, ${project.year}` : null}
-            </p>
-            <h1 className="mt-3 font-display text-[clamp(2.6rem,7vw,5rem)] leading-[0.98] tracking-[-0.035em]">
-              {project.title}
-            </h1>
-            <p className="mt-5 max-w-2xl text-xl leading-snug text-pretty text-muted md:text-2xl">{project.tagline}</p>
+            </dd>
           </div>
-          <dl className="space-y-4 text-sm lg:col-span-4">
-            <div>
-              <dt className="text-muted">Role</dt>
-              <dd className="mt-0.5 font-medium">{project.role}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Stack</dt>
-              <dd className="mt-0.5 leading-relaxed font-medium">{project.stack.join(", ")}</dd>
-            </div>
-          </dl>
-        </header>
+          <div>
+            <dt className="text-muted">Role</dt>
+            <dd className="mt-1 font-medium">{project.role}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-muted">Stack</dt>
+            <dd className="mt-1 leading-relaxed font-medium">{project.stack.join(", ")}</dd>
+          </div>
+        </dl>
 
         <div className="mt-8">
           <ProjectLinks project={project} />
-        </div>
-
-        <div className="mt-12 md:mt-16" id={project.demo ? "demo" : undefined}>
-          {project.demo ? (
-            <>
-              <CapInlineVideo video={project.demo} poster={project.cover} />
-              <p className="mt-3 text-sm text-muted">{project.demo.caption ?? `A walkthrough of ${project.title}, recorded by me.`}</p>
-            </>
-          ) : (
-            <RevealImage image={project.cover} sizes="(min-width: 1152px) 1088px, 100vw" priority className="shadow-card" />
-          )}
         </div>
       </Container>
 
@@ -225,21 +219,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
         ) : null}
       </Container>
 
-      <Link id="next-case-study" href={`/work/${nextProject.slug}`} className="group block border-t border-line">
-        <Container className="flex items-end justify-between gap-6 py-16 md:py-24">
-          <div>
-            <p className="text-sm text-muted">Next case study</p>
-            <p className="mt-2 font-display text-[clamp(2rem,5vw,3.75rem)] leading-none tracking-[-0.02em] transition-colors duration-200 group-hover:text-accent">
-              {nextProject.title}
-            </p>
-            <p className="mt-3 text-muted">{nextProject.tagline}</p>
-          </div>
-          <HiArrowRight
-            aria-hidden
-            className="mb-2 size-8 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-2"
-          />
-        </Container>
-      </Link>
+      <NextCaseStudy slug={nextProject.slug} title={nextProject.title} />
     </article>
   );
 }

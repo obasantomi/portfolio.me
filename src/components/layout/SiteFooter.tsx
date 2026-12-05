@@ -1,11 +1,17 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Container } from "@/components/ui/primitives";
 import { profile, socialLinks } from "@/data/profile";
 import { useLagosTime } from "@/lib/useLagosTime";
 
 export function SiteFooter() {
+  const pathname = usePathname();
   const time = useLagosTime();
+
+  // A case study ends on its "keep scrolling" hand-off to the next one, so the
+  // page must stop right there; anything below would scroll the hand-off away.
+  if (pathname.startsWith("/work/")) return null;
 
   return (
     <footer className="border-t border-line">

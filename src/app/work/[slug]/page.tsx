@@ -30,5 +30,6 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
   const project = getProject(slug);
   if (!project) notFound();
 
-  return <CaseStudy project={project} nextProject={getAdjacentProject(slug)} />;
+  const number = projects.findIndex((item) => item.slug === slug) + 1;
+  return <CaseStudy project={project} number={number} nextProject={getAdjacentProject(slug)} />;
 }

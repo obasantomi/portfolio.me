@@ -11,13 +11,28 @@ import { playUiSound } from "@/lib/uiSound";
 /** Where the entrance curtain is; it only ever plays on a first load. */
 type CurtainPhase = "idle" | "covered" | "revealing";
 
+/**
+ * How the page being entered arrived. "seamless" is a hand-off where the old
+ * page already ends on what the new one starts with (a case study's "keep
+ * scrolling" footer and the next one's hero), so nothing fades.
+ */
+export type Arrival = "default" | "seamless";
+
 type PageTransitionState = {
   curtain: CurtainPhase;
   /** The pathname currently stepping away during a page change, if any. */
   leavingFrom: string | null;
+  arrival: Arrival;
+  /** Moves to another page through the transition, as a link click would. */
+  navigateTo: (href: string, options?: { seamless?: boolean }) => void;
 };
 
-const PageTransitionContext = createContext<PageTransitionState>({ curtain: "idle", leavingFrom: null });
+const PageTransitionContext = createContext<PageTransitionState>({
+  curtain: "idle",
+  leavingFrom: null,
+  arrival: "default",
+  navigateTo: () => {},
+});
 
 export const usePageTransition = () => useContext(PageTransitionContext);
 
@@ -78,6 +93,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [curtain, setCurtain] = useState<CurtainPhase>("idle");
   const [leavingFrom, setLeavingFrom] = useState<string | null>(null);
+  const [arrival, setArrival] = useState<Arrival>("default");
 
   const isRunning = useRef(false);
   const pendingCommit = useRef<{ pathname: string; resolve: () => void } | null>(null);
@@ -90,16 +106,21 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const navigate = useCallback(
-    async (url: URL) => {
+    async (url: URL, seamless = false) => {
       isRunning.current = true;
       const href = url.pathname + url.search + url.hash;
       router.prefetch(href);
       lenis?.stop();
 
-      // 1. The current page steps away on a soft breath of air.
-      playUiSound("sheet");
-      setLeavingFrom(window.location.pathname);
-      await sleep(PAGE_EXIT * 1000);
+      // 1. The current page steps away on a soft breath of air. A seamless
+      //    hand-off skips both: it is driven by scrolling, not a press, and
+      //    the screen already shows what comes next.
+      if (!seamless) playUiSound("sheet");
+      setArrival(seamless ? "seamless" : "default");
+      if (!seamless) {
+        setLeavingFrom(window.location.pathname);
+        await sleep(PAGE_EXIT * 1000);
+      }
 
       // 2. The next route commits while nothing is on screen to jump.
       const committed = new Promise<void>((resolve) => {
@@ -111,6 +132,12 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       window.clearTimeout(fallback);
 
       // 3. The template fades the new page up; scrolling comes back with it.
+      //    The new page has mounted by now, so the arrival style can reset.
+      if (seamless) {
+        window.scrollTo(0, 0);
+        lenis?.scrollTo(0, { immediate: true, force: true });
+      }
+      setArrival("default");
       setLeavingFrom(null);
       lenis?.start();
       isRunning.current = false;
@@ -172,6 +199,19 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     return () => cancelAnimationFrame(frame);
   }, [lenis, playEntrance]);
 
+  const navigateTo = useCallback(
+    (href: string, options?: { seamless?: boolean }) => {
+      if (isRunning.current) return;
+      const url = new URL(href, window.location.href);
+      if (reduceMotion) {
+        router.push(url.pathname + url.search + url.hash);
+        return;
+      }
+      void navigate(url, options?.seamless);
+    },
+    [navigate, reduceMotion, router],
+  );
+
   useEffect(() => {
     if (reduceMotion) return;
 
@@ -187,7 +227,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   }, [reduceMotion, navigate]);
 
   return (
-    <PageTransitionContext.Provider value={{ curtain, leavingFrom }}>
+    <PageTransitionContext.Provider value={{ curtain, leavingFrom, arrival, navigateTo }}>
       {children}
       <div
         ref={scope}
