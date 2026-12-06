@@ -7,7 +7,6 @@ import { useCallback, useRef, useState } from "react";
 import { SoundToggle } from "@/components/controls/SoundToggle";
 import { ThemeToggle } from "@/components/controls/ThemeToggle";
 import { profile } from "@/data/profile";
-import { playUiSound } from "@/lib/uiSound";
 import { LogoMark } from "./LogoMark";
 import { SiteMenu } from "./SiteMenu";
 
@@ -41,13 +40,7 @@ export function SiteHeader() {
     setIsMenuOpen(false);
   }
 
-  const openMenu = () => {
-    playUiSound("sheet");
-    setIsMenuOpen(true);
-  };
-
   const closeMenu = useCallback(() => {
-    playUiSound("sheet");
     setIsMenuOpen(false);
     menuButtonRef.current?.focus({ preventScroll: true });
   }, []);
@@ -70,7 +63,7 @@ export function SiteHeader() {
         <button
           ref={menuButtonRef}
           type="button"
-          onClick={openMenu}
+          onClick={() => setIsMenuOpen(true)}
           aria-expanded={isMenuOpen}
           aria-controls="site-menu"
           aria-label="Open menu"
