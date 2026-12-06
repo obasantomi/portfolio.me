@@ -80,7 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
       className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}
     >
-      <body className="min-h-screen overflow-x-hidden bg-bg text-fg">
+      <body className="min-h-screen overflow-x-clip bg-bg text-fg">
         {/* Before anything paints: decides whether this load plays the entrance curtain. */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <Providers>

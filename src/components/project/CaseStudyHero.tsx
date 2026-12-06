@@ -90,7 +90,7 @@ export function HeroFrame({
   };
   const line = "hidden h-px w-full max-w-[17.5rem] bg-line md:block";
   return (
-    <div className="grid h-svh min-h-[32rem] grid-rows-[1fr_auto_1fr] px-5 text-center sm:px-8 lg:px-12">
+    <div className="grid h-svh min-h-[32rem] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] px-5 text-center sm:px-8 lg:px-12">
       <div className="self-end">{suptitle}</div>
       <div className="my-[7svh] grid grid-cols-[1fr_auto_1fr] items-center gap-x-[clamp(1.5rem,5vw,6rem)]">
         <motion.span {...lineFade} aria-hidden className={cx(line, "relative ml-auto", !progress && "invisible")}>
