@@ -3,7 +3,7 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { HiArrowLeft, HiArrowRight, HiChevronDown } from "react-icons/hi2";
 import { usePageTransition } from "@/components/providers/PageTransition";
 import { cx } from "@/components/ui/primitives";
@@ -16,10 +16,20 @@ export type CaseStudyNavProject = { slug: string; title: string };
 const EASE_GLIDE = "cubic-bezier(0.165,0.84,0.44,1)";
 const EASE_GLIDE_ARRAY = [0.165, 0.84, 0.44, 1] as const;
 
+/** Matches Tailwind's `md`: from here up the bar sits at the top, below it at the bottom. */
+const DESKTOP_QUERY = "(min-width: 48rem)";
+const subscribeDesktop = (onChange: () => void) => {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const useIsDesktop = () =>
+  useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP_QUERY).matches, () => true);
+
 const slugFrom = (pathname: string) => /^\/work\/([^/]+)\/?$/.exec(pathname)?.[1] ?? null;
 
 const PILL =
-  "pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface/80 text-sm text-fg backdrop-blur-md sm:h-11";
+  "pointer-events-auto inline-flex h-9 items-center justify-center gap-2 rounded-full border border-line bg-surface/80 text-sm text-fg backdrop-blur-md md:h-11";
 
 function StepLink({ project, direction }: { project: CaseStudyNavProject; direction: "previous" | "next" }) {
   const isPrevious = direction === "previous";
@@ -28,7 +38,7 @@ function StepLink({ project, direction }: { project: CaseStudyNavProject; direct
     <Link
       href={`/work/${project.slug}`}
       aria-label={`${isPrevious ? "Previous" : "Next"} case study: ${project.title}`}
-      className={cx(PILL, "stroke-sweep relative size-10 shrink-0 sm:size-11 xl:w-auto xl:min-w-[10.5rem] xl:px-5")}
+      className={cx(PILL, "stroke-sweep relative size-9 shrink-0 md:size-11 xl:w-auto xl:min-w-[10.5rem] xl:px-5")}
     >
       <span aria-hidden className="stroke-sweep-line" />
       <Arrow aria-hidden className={cx("size-3.5", !isPrevious && "order-last")} />
@@ -45,7 +55,8 @@ function StepLink({ project, direction }: { project: CaseStudyNavProject; direct
  * of every project), and Next. It lives outside the page, so it persists
  * between case studies: it slides up and away while a page leaves, takes the
  * new title while out of sight, and glides back in once the next one lands.
- * It also steps aside for the "Next case study" footer.
+ * It also steps aside for the "Next case study" footer. On phones it sits
+ * at the bottom, in easy reach of the thumb, and its list opens upward.
  */
 export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) {
   const pathname = usePathname();
@@ -56,6 +67,9 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
   const wrapRef = useRef<HTMLDivElement>(null);
   const currentItemRef = useRef<HTMLAnchorElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const isDesktop = useIsDesktop();
+  // Out of sight above the top edge, or below the bottom one on phones.
+  const hiddenY = isDesktop ? "-180%" : "180%";
 
   const slug = slugFrom(pathname);
   const index = slug ? projects.findIndex((project) => project.slug === slug) : -1;
@@ -112,24 +126,26 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
   return (
     <motion.nav
       aria-label="Case studies"
-      initial={{ y: "-180%" }}
-      animate={{ y: isShown ? "0%" : "-180%" }}
+      initial={{ y: hiddenY }}
+      animate={{ y: isShown ? "0%" : hiddenY }}
       transition={{ duration: isShown ? 0.75 : 0.5, ease: EASE_GLIDE_ARRAY, delay: isShown ? 0.25 : 0 }}
       inert={!isShown}
       className={cx(
-        "pointer-events-none fixed inset-x-4 top-16 z-50 flex items-start gap-2",
+        "pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex items-end gap-2",
         // From md up it shares the header's row, centred between the corners.
-        "md:inset-x-0 md:top-[22px] md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3",
+        "md:inset-x-0 md:top-[22px] md:bottom-auto md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-3",
       )}
     >
       <div className="flex md:justify-end">
         <StepLink project={previous} direction="previous" />
       </div>
 
-      <div ref={wrapRef} className="relative h-10 min-w-0 flex-1 sm:h-11 md:w-[22rem] md:flex-none lg:w-[24rem]">
+      <div ref={wrapRef} className="relative h-9 min-w-0 flex-1 md:h-11 md:w-[22rem] md:flex-none lg:w-[24rem]">
         <div
           className={cx(
-            "pointer-events-auto absolute inset-x-0 top-0 overflow-hidden rounded-[22px] border border-line backdrop-blur-md",
+            // Anchored to the bottom on phones so the list grows upward, to the top from md up.
+            "pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col-reverse overflow-hidden rounded-[18px] border border-line backdrop-blur-md",
+            "md:top-0 md:bottom-auto md:flex-col md:rounded-[22px]",
             "transition-[background-color,box-shadow] duration-300",
             isOpen ? "bg-surface shadow-card" : "bg-surface/80",
           )}
@@ -141,7 +157,7 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
             aria-expanded={isOpen}
             aria-controls={listId}
             aria-label={`Case study ${index + 1} of ${count}: ${current.title}. ${isOpen ? "Close" : "Open"} the list of case studies`}
-            className="relative flex h-[38px] w-full items-center gap-2 pr-3 text-sm sm:h-[42px]"
+            className="relative flex h-[34px] w-full shrink-0 items-center gap-2 pr-3 text-sm md:h-[42px]"
           >
             <motion.span aria-hidden className="absolute inset-0 rounded-full bg-surface-2" style={{ clipPath: progressClip }} />
             <span aria-hidden className="relative w-12 shrink-0 text-center font-mono text-xs tracking-[0.04em] text-muted">
@@ -158,7 +174,7 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
             />
           </button>
 
-          {/* Opens downward: the clip slides off the list, then each project rises a beat after the last. */}
+          {/* Opens away from the edge: the clip slides off the list, then each project rises a beat after the last. */}
           <div
             className="grid transition-[grid-template-rows] duration-300"
             style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", transitionTimingFunction: EASE_GLIDE }}
@@ -168,7 +184,7 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
                 id={listId}
                 inert={!isOpen}
                 onMouseLeave={() => setHovered(null)}
-                className="flex max-h-[calc(100svh-8rem)] flex-col overflow-y-auto border-t border-line px-2 py-3"
+                className="flex max-h-[calc(100svh-8rem)] flex-col overflow-y-auto border-b border-line px-2 py-3 md:border-t md:border-b-0"
                 data-lenis-prevent
               >
                 {projects.map((project, itemIndex) => {

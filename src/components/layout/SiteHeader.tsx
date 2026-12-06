@@ -11,7 +11,7 @@ import { LogoMark } from "./LogoMark";
 import { SiteMenu } from "./SiteMenu";
 
 const CORNER_BUTTON =
-  "size-10 rounded-full border border-line bg-surface text-fg shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-px hover:bg-surface-2 active:scale-95 sm:size-11";
+  "size-9 rounded-full border border-line bg-surface text-fg shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-px hover:bg-surface-2 active:scale-95 sm:size-11";
 
 /** Two short lines; the lower one stretches to full width on hover. */
 function MenuIcon() {
@@ -67,7 +67,7 @@ export function SiteHeader() {
           aria-expanded={isMenuOpen}
           aria-controls="site-menu"
           aria-label="Open menu"
-          className="group/menu pointer-events-auto grid size-10 place-items-center rounded-full border border-line bg-surface text-fg shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-px hover:bg-surface-2 active:scale-95 sm:size-11"
+          className="group/menu pointer-events-auto grid size-9 place-items-center rounded-full border border-line bg-surface text-fg shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-px hover:bg-surface-2 active:scale-95 sm:size-11"
         >
           <MenuIcon />
         </button>

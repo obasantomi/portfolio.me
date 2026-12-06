@@ -215,7 +215,7 @@ export function CaseStudyGuide({ title, sections }: { title: string; sections: G
               scale: { type: "spring", visualDuration: 0.4, bounce: 0.15 },
             }}
             style={{ borderRadius: 24, x: "-50%" }}
-            className="fixed bottom-8 left-1/2 z-50 overflow-hidden bg-[#141413] text-white shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] ring-1 ring-white/10 dark:bg-[#262624]"
+            className="fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+3.25rem)] left-1/2 z-50 md:bottom-8 overflow-hidden bg-[#141413] text-white shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] ring-1 ring-white/10 dark:bg-[#262624]"
           >
             <div className="absolute inset-x-0 bottom-0 flex flex-col">
               {/* Expanded list */}
