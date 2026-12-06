@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -26,14 +26,6 @@ const display = Bricolage_Grotesque({
 const sans = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-instrument",
-});
-
-// A light, sharp-serifed display serif for case-study titles.
-const serif = Newsreader({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["opsz"],
-  variable: "--font-newsreader",
 });
 
 const mono = IBM_Plex_Mono({
@@ -86,7 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${serif.variable} ${mono.variable} antialiased`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}
     >
       <body className="min-h-screen overflow-x-hidden bg-bg text-fg">
         {/* Before anything paints: decides whether this load plays the entrance curtain. */}
