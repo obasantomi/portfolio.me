@@ -363,42 +363,31 @@ dialog.video-dialog[open]::backdrop {
 }
 
 /*
- * Logo hover: the solid tile hollows out from the bottom centre into a
- * hairline frame, and the initials take the ink colour.
+ * Logo hover: the initials roll up out of the tile while a copy rolls in
+ * from below, so the solid tile never breaks into an outline.
  */
-.logo-fill {
-  clip-path: polygon(0 0, 0 100%, 50% 100%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 100%, 100% 100%, 100% 0);
-  transition: clip-path 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+.logo-type {
+  --roll: 1.3em;
+  display: block;
+  overflow: hidden;
+  padding-block: 0.15em;
 }
 
-.logo-type {
-  transition: color 0.15s linear;
+.logo-type > span {
+  display: block;
+  text-shadow: 0 var(--roll) currentColor;
+  transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
 @media (hover: hover) {
-  .logo-hover:hover .logo-fill {
-    clip-path: polygon(
-      0 0,
-      0 100%,
-      1px 100%,
-      1px 1px,
-      calc(100% - 1px) 1px,
-      calc(100% - 1px) calc(100% - 1px),
-      1px calc(100% - 1px),
-      1px 100%,
-      100% 100%,
-      100% 0
-    );
-  }
-
-  .logo-hover:hover .logo-type {
-    color: var(--fg);
+  .logo-hover:hover .logo-type > span {
+    transform: translateY(calc(-1 * var(--roll)));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stroke-sweep-line,
-  .logo-fill {
+  .logo-type > span {
     transition-duration: 0.01ms;
   }
 }
