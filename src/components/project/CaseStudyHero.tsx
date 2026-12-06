@@ -98,7 +98,8 @@ export function HeroFrame({
             <motion.span className="absolute inset-0 origin-right bg-fg" style={{ scaleX: progress }} />
           ) : null}
         </motion.span>
-        <Title className={TITLE_CLASS}>{title}</Title>
+        {/* Always the middle column, so it stays centred when the lines are hidden on small screens. */}
+        <Title className={cx(TITLE_CLASS, "col-start-2")}>{title}</Title>
         <motion.span {...lineFade} aria-hidden className={cx(line, "relative", !progress && "invisible")}>
           {progress ? (
             <motion.span className="absolute inset-0 origin-left bg-fg" style={{ scaleX: progress }} />
