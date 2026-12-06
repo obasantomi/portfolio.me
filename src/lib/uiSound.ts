@@ -4,7 +4,9 @@
  * play is a fresh, slightly different take.
  *
  * - press: a dry, close "tk" the moment a control is pressed.
- * - sheet: a soft breath of air for page changes and the menu sheet.
+ * - sheet: a soft breath of air for page changes.
+ * - switchOn / switchOff: a light switch's "click-clack" for the theme,
+ *   a touch brighter into light and deeper into dark.
  */
 
 type NoiseLayer = {
@@ -38,6 +40,22 @@ const SOUNDS = {
     layers: [
       { kind: "noise", filter: "bandpass", frequency: 1850, q: 1.4, attack: 0.001, decay: 0.022, peak: 0.16 },
       { kind: "noise", filter: "bandpass", frequency: 4300, q: 1.8, offset: 0.011, attack: 0.001, decay: 0.014, peak: 0.05 },
+    ],
+  },
+  switchOn: {
+    gain: 1,
+    layers: [
+      { kind: "noise", filter: "bandpass", frequency: 2100, q: 1.6, attack: 0.001, decay: 0.018, peak: 0.13 },
+      { kind: "tone", frequency: 210, attack: 0.002, decay: 0.045, peak: 0.022 },
+      { kind: "noise", filter: "bandpass", frequency: 3600, q: 1.8, offset: 0.032, attack: 0.001, decay: 0.016, peak: 0.09 },
+    ],
+  },
+  switchOff: {
+    gain: 1,
+    layers: [
+      { kind: "noise", filter: "bandpass", frequency: 2900, q: 1.8, attack: 0.001, decay: 0.016, peak: 0.09 },
+      { kind: "noise", filter: "bandpass", frequency: 1500, q: 1.5, offset: 0.034, attack: 0.001, decay: 0.022, peak: 0.13 },
+      { kind: "tone", frequency: 160, offset: 0.034, attack: 0.002, decay: 0.05, peak: 0.024 },
     ],
   },
   sheet: {

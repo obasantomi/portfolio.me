@@ -4,23 +4,17 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { playUiSound } from "@/lib/uiSound";
 
 const MUSIC_URL = "/audio/background-music.mp3";
-const THEME_SOUND_URLS = {
-  light: "/audio/theme-light.m4a?v=2",
-  dark: "/audio/theme-dark.m4a?v=2",
-} as const;
 
 const MUSIC_VOLUME = 0.55;
-/** A single soft tick, kept below the tap so it never draws attention. */
-const THEME_VOLUME = 0.28;
 const ACTIONABLE_SELECTOR =
   'button, a[href], [role="button"], input[type="button"], input[type="submit"], select, [data-tap-sound]';
 
-export type ThemeSound = keyof typeof THEME_SOUND_URLS;
+export type ThemeSound = "light" | "dark";
 
 interface AudioContextValue {
   isMusicPlaying: boolean;
   toggleMusic: () => void;
-  /** Plays the soft tick for a theme change: a touch brighter into light, lower into dark. */
+  /** A light switch's click-clack for a theme change: a touch brighter into light, deeper into dark. */
   playThemeSound: (theme: ThemeSound) => void;
 }
 
@@ -28,7 +22,6 @@ const AudioContext = createContext<AudioContextValue | undefined>(undefined);
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const musicRef = useRef<HTMLAudioElement | null>(null);
-  const themeSoundsRef = useRef<Partial<Record<ThemeSound, HTMLAudioElement>>>({});
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
 
   // Sync state from the element's own events so the toggle never lies,
@@ -75,23 +68,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Preload both ticks so the first switch plays without a delay.
-  useEffect(() => {
-    for (const [theme, url] of Object.entries(THEME_SOUND_URLS) as [ThemeSound, string][]) {
-      const sound = new Audio(url);
-      sound.preload = "auto";
-      sound.volume = THEME_VOLUME;
-      themeSoundsRef.current[theme] = sound;
-    }
-  }, []);
-
   const playThemeSound = useCallback((theme: ThemeSound) => {
-    const source = themeSoundsRef.current[theme];
-    if (!source) return;
-    // Clone so a quick double switch layers instead of cutting off.
-    const sound = source.cloneNode() as HTMLAudioElement;
-    sound.volume = THEME_VOLUME;
-    sound.play().catch(() => {});
+    playUiSound(theme === "light" ? "switchOn" : "switchOff");
   }, []);
 
   const toggleMusic = useCallback(() => {
