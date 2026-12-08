@@ -140,7 +140,7 @@ export function CaseStudyNav({ projects }: { projects: CaseStudyNavProject[] }) 
         <StepLink project={previous} direction="previous" />
       </div>
 
-      <div ref={wrapRef} className="relative h-9 min-w-0 flex-1 md:h-11 md:w-[22rem] md:flex-none lg:w-[24rem]">
+      <div ref={wrapRef} className="relative h-9 min-w-0 flex-1 md:h-11 md:w-[17rem] md:flex-none min-[880px]:w-[22rem] lg:w-[24rem]">
         <div
           className={cx(
             // Anchored to the bottom on phones so the list grows upward, to the top from md up.
