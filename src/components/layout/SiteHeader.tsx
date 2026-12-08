@@ -24,9 +24,36 @@ function MenuIcon() {
 }
 
 /**
+ * A sheet with a folded corner. On hover it tilts and the short bottom line
+ * runs to full width, echoing the menu icon.
+ */
+function ResumeIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[17px] w-[15px] overflow-visible transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover/resume:-rotate-6"
+    >
+      <path d="M9.75 1.75h-6a2 2 0 0 0-2 2v10.5a2 2 0 0 0 2 2h8.5a2 2 0 0 0 2-2v-8.5Z" />
+      <path d="M9.75 1.75v2.5a1.5 1.5 0 0 0 1.5 1.5h3" />
+      <path d="M5 9.75h6" />
+      <path
+        d="M5 12.75h6"
+        className="origin-left scale-x-[0.55] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] [transform-box:fill-box] group-hover/resume:scale-x-100"
+      />
+    </svg>
+  );
+}
+
+/**
  * The logo tile and a separate round menu button, pinned top-left on every
- * page and at every scroll position, with music and theme in the opposite
- * corner. Everything else lives in the full-screen menu.
+ * page and at every scroll position, with the résumé, music and theme in
+ * the opposite corner. Everything else lives in the full-screen menu.
  */
 export function SiteHeader() {
   const pathname = usePathname();
@@ -73,8 +100,18 @@ export function SiteHeader() {
         </button>
       </header>
 
-      {/* Music and theme answer the logo from the opposite corner. */}
+      {/* Résumé, music and theme answer the logo from the opposite corner. */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 sm:top-5 sm:right-6 sm:gap-3">
+        <a
+          href={profile.resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open résumé (PDF, new tab)"
+          title="Résumé"
+          className={`group/resume grid place-items-center ${CORNER_BUTTON}`}
+        >
+          <ResumeIcon />
+        </a>
         <SoundToggle className={CORNER_BUTTON} />
         <ThemeToggle className={CORNER_BUTTON} />
       </div>
