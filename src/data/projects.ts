@@ -136,8 +136,8 @@ export const projects: Project[] = [
     title: "HSL Hub",
     tagline: "The platform Hebron Startup Lab's founders and talents run on",
     summary:
-      "As Lead of Technical Infrastructure at Hebron Startup Lab, I build and run the platform that connects its founders, talents and weekly community meetings, shipping against requirements that change as the community does.",
-    role: "Lead, Technical Infrastructure",
+      "As Lead of Technical Infrastructure and Co-Lead of the Technical Startups department at Hebron Startup Lab, I build and run the platform behind the activities of 10+ startups, their teams and the talent pool, shipping against requirements that change as the community does.",
+    role: "Technical Infrastructure Lead and Technical Startups Co-Lead",
     context: "Hebron Startup Lab, Covenant University",
     year: "2026",
     featured: true,
@@ -250,7 +250,7 @@ export const projects: Project[] = [
       "I built it from scratch, from the product design and landing page to the data model, authentication, AI workflows and deployment. It runs on Next.js, TypeScript, Prisma and PostgreSQL, with Gemini generating projects and feedback from World Bank data.",
     ],
     highlights: [
-      "AI-generated analytics projects built on real datasets from the World Bank Data API, with contextual mentorship and feedback.",
+      "AI-generated analytics projects built on real datasets from the World Bank Data API, with contextual mentorship and feedback, and roughly a 2% chance of repeating a dataset, so learners keep building broader context.",
       "Project evaluation workflows that score submissions and explain what to improve.",
       "Progress tracking and a skill radar, backed by PostgreSQL, so learners can see measurable growth.",
       "Authentication and protected sessions with NextAuth.",
@@ -310,7 +310,7 @@ export const projects: Project[] = [
     title: "LeadSage Africa",
     tagline: "Property, payments and an AI assistant for Nigerian renters",
     summary:
-      "PropTech and fintech features end to end, including SageAI, a WhatsApp assistant I designed and built on NestJS, Gemini, Redis and BullMQ.",
+      "PropTech and fintech features end to end, including SageAI, a WhatsApp assistant serving 300+ users that I designed and built on NestJS, Gemini, Redis and BullMQ.",
     role: "Full-stack engineer",
     context: "LeadSage Africa",
     year: "2026",
@@ -478,7 +478,7 @@ export const projects: Project[] = [
     title: "Echo",
     tagline: "A social impact platform that rewards positive action",
     summary:
-      "Responsive React interfaces for a platform that helps leaders gather meaningful feedback from their communities.",
+      "Responsive React interfaces for a platform that helps leaders gather meaningful feedback from their communities, built for a student body of 8,000+ as the first to connect students directly with school management.",
     role: "Front-end engineer",
     context: "Echo",
     year: "2025–2026",
