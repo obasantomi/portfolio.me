@@ -4,7 +4,7 @@ export const experience: Role[] = [
   {
     company: "Tramango",
     companyUrl: "https://tramango.com",
-    title: "Full-Stack Engineer",
+    title: "Full-Stack Engineer, Contract",
     period: "Sep 2026 – Present",
     location: "Lagos",
     current: true,
@@ -43,7 +43,7 @@ export const experience: Role[] = [
   {
     company: "LeadSage Africa",
     companyUrl: "https://www.leadsageafrica.com/",
-    title: "Full-Stack Engineer",
+    title: "Full-Stack Engineer, Contract",
     period: "Apr 2026 – Present",
     location: "Lagos",
     current: true,
